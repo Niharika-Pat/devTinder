@@ -1,24 +1,51 @@
 const express = require("express");
-const User = require("./models/user");
+
 const { connectDB } = require("./config/database");
 const app = express();
+const cookieParser = require("cookie-parser");
 
-app.post("/signup", async (req, res) => {
-  const user = new User({
-    firstName: "Niharika",
-    lastName: "Patlan",
-    emailId: "niha@gmail.com",
-    password: "abcd",
-    age: 22,
-    gender: "Female",
-  });
-  try {
-    await user.save();
-    res.send("User added successfully");
-  } catch (err) {
-    res.status(400).send("Error adding user: " + err.message);
-  }
-});
+app.use(express.json());
+app.use(cookieParser());
+
+// app.post("/update", async (req, res) => {
+//   const userId = req.body.userId;
+//   const data = req.body;
+//   try {
+//     const user = await User.findByIdAndUpdate({ _id: userId }, data, {
+//       runValidators: true,
+//     });
+//     res.send("User updated successfully");
+//   } catch (err) {
+//     res.status(400).send("Error updating user: " + err.message);
+//   }
+// });
+
+// app.delete("/delete/:userId", async (req, res) => {
+//   const userId = req.params?.userId;
+//   try {
+//     const user = await User.deleteOne({ _id: userId });
+//     res.send("User deleted successfully");
+//   } catch (err) {
+//     res.status(400).send("Error deleting user: " + err.message);
+//   }
+// });
+
+// app.get("/feeds", async (req, res) => {
+//   try {
+//     const us = await User.find({});
+//     res.send(us);
+//   } catch (err) {
+//     res.status(400).send("Error fetching users: " + err.message);
+//   }
+// });
+
+const authRouter = require("./routes/auth");
+const profileRouter = require("./routes/profile");
+const requestRouter = require("./routes/request");
+
+app.use("/", authRouter);
+app.use("/", profileRouter);
+app.use("/", requestRouter);
 
 connectDB()
   .then(() => {
