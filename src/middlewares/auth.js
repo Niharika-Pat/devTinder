@@ -9,7 +9,6 @@ const userAuth = async (req, res, next) => {
       throw new Error("Token not found");
     }
     const decodedObj = await jwt.verify(token, "abc");
-    const id = decodedObj;
     const user = await User.findById(decodedObj._id);
     if (!user) {
       throw new Error("User not found");
