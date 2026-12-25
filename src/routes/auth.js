@@ -4,7 +4,7 @@ const bcrypt = require("bcrypt");
 const User = require("../models/user");
 const jwt = require("jsonwebtoken");
 const userAuth = require("../middlewares/auth");
-const validateSignupData = require("../utils/validations");
+const { validateSignupData } = require("../utils/validations");
 
 authRouter.post("/signup", async (req, res) => {
   // validate request

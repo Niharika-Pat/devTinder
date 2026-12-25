@@ -2,7 +2,7 @@ const express = require("express");
 const userAuth = require("../middlewares/auth");
 const requestRouter = express.Router();
 const ConnectionRequest = require("../models/connectionRequest");
-const User = request("../models/user");
+const User = require("../models/user");
 
 requestRouter.post(
   "/request/send/:status/:toUserId",
@@ -13,8 +13,9 @@ requestRouter.post(
       const toUserId = req.params.toUserId;
       const status = req.params.status;
 
-      const allowedStatus = ["ignored, interested"];
+      const allowedStatus = ["ignore", "interested"];
       if (!allowedStatus.includes(status)) {
+        console.log(status);
         return res.status(400).send("Bad request");
       }
 
@@ -44,7 +45,38 @@ requestRouter.post(
         result,
       });
     } catch (err) {
-      res.status(400).send("Error logging in: " + err.message);
+      res.status(400).send("Error: " + err.message);
+    }
+  },
+);
+
+requestRouter.post(
+  "/request/review/:status/:requesterId",
+  userAuth,
+  async (req, res) => {
+    try {
+      const { status, requesterId } = req.params;
+      const loggedUser = req.user;
+      const allowedStatus = ["accepted", "rejected"];
+      if (!allowedStatus.includes(status)) {
+        return res.status(400).send("status not allowed");
+      }
+      const connectRequest = await ConnectionRequest.findOne({
+        _id: requesterId,
+        toUserId: loggedUser._id,
+        status: "interested",
+      });
+      if (!connectRequest) {
+        return res.status(404).send("Invalid Connection request");
+      }
+      connectRequest.status = status;
+      const data = await connectRequest.save();
+      res.json({
+        message: `Connection request ${status}`,
+        data,
+      });
+    } catch (err) {
+      res.status(400).send("Error: " + err.message);
     }
   },
 );
